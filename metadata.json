@@ -1,0 +1,7 @@
+{
+  "name": "Remix: Igreja Metodista Unida de Redentor",
+  "description": "Website oficial da Igreja Metodista Unida de Redentor - Um lugar de fé, esperança e amor no Bairro Prenda.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
