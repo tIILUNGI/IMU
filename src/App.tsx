@@ -1,59 +1,45 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import Layout from "./components/common/Layout";
+import Login from "./components/Login";
+import Dashboard from "./components/dashboard/Dashboard";
+import EntityList from "./components/entities/EntityList";
+import EntityForm from "./components/entities/EntityForm";
+import ProcessWorkflow from "./components/processes/ProcessWorkflow";
+import ProcessDetail from "./components/processes/ProcessDetail";
+import EvaluationForm from "./components/evaluations/EvaluationForm";
+import CriteriaSettings from "./components/admin/CriteriaSettings";
+import ReportsView from "./components/reports/ReportsView";
 
-import { useState, useEffect } from "react";
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import Schedule from "./components/Schedule";
-import Organisms from "./components/Organisms";
-import Location from "./components/Location";
-import Footer from "./components/Footer";
-import DailyMessage from "./components/DailyMessage";
-import Gallery from "./components/Gallery";
-import Videos from "./components/Videos";
-import Admin from "./components/Admin";
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="h-screen w-screen flex items-center justify-center text-blue-600 font-bold">Carregando...</div>;
+  if (!user) return <Navigate to="/login" />;
+  return children;
+};
+
+// Placeholder components
 
 export default function App() {
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  // Check for admin route in hash
-  useEffect(() => {
-    const handleHashChange = () => {
-      setIsAdmin(window.location.hash === "#admin");
-    };
-    window.addEventListener("hashchange", handleHashChange);
-    handleHashChange();
-    return () => window.removeEventListener("hashchange", handleHashChange);
-  }, []);
-
-  if (isAdmin) {
-    return <Admin />;
-  }
-
   return (
-    <div className="min-h-screen bg-white selection:bg-red-100 selection:text-red-900">
-      <Navbar />
-      <main>
-        <Hero />
-        <DailyMessage />
-        <Schedule />
-        <Organisms />
-        <Gallery />
-        <Videos />
-        <Location />
-      </main>
-      <Footer />
-      
-      {/* Hidden Admin Link in Footer area */}
-      <div className="text-center py-4 bg-gray-50">
-        <a href="#admin" className="text-[10px] text-gray-300 hover:text-gray-500 transition-colors uppercase tracking-widest">
-          Área Restrita
-        </a>
-      </div>
-    </div>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+            <Route index element={<Dashboard />} />
+            <Route path="entities/suppliers" element={<EntityList type="Supplier" />} />
+            <Route path="entities/clients" element={<EntityList type="Client" />} />
+            <Route path="entities/new" element={<EntityForm />} />
+            <Route path="entities/:id" element={<EntityForm />} />
+            <Route path="processes" element={<ProcessWorkflow />} />
+            <Route path="processes/:id" element={<ProcessDetail />} />
+            <Route path="evaluations/new" element={<EvaluationForm />} />
+            <Route path="reports" element={<ReportsView />} />
+            <Route path="admin" element={<CriteriaSettings />} />
+          </Route>
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
-
-
